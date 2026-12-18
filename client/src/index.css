@@ -1,0 +1,133 @@
+@import 'tailwindcss';
+
+/* Design tokens: a college fest at night. Indigo sky, marigold for actions,
+   paper for tickets. */
+@theme {
+  --color-night: #10163a;
+  --color-night-2: #161e4a;
+  --color-night-3: #1e275c;
+  --color-line: #2c3672;
+  --color-mist: #a9b0d6;
+  --color-haze: #6f78a8;
+  --color-paper: #f4f2ff;
+  --color-ink: #10163a;
+  --color-marigold: #ffb020;
+  --color-marigold-deep: #e8930a;
+  --color-mint: #3ddc97;
+  --color-rose: #ff5a6e;
+
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-night font-sans text-paper antialiased;
+    min-height: 100dvh;
+    /* a faint stage light from the top of the page */
+    background-image:
+      radial-gradient(60rem 30rem at 70% -10%, rgb(255 176 32 / 0.07), transparent 70%),
+      radial-gradient(50rem 30rem at 0% 0%, rgb(91 140 255 / 0.08), transparent 70%);
+    background-attachment: fixed;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: rgb(255 176 32 / 0.35);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-marigold);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  input[type='datetime-local']::-webkit-calendar-picker-indicator {
+    filter: invert(0.8);
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .field {
+    @apply w-full rounded-xl border border-line bg-night-2 px-4 py-3 text-paper placeholder:text-haze transition-colors outline-none;
+  }
+  .field:focus {
+    @apply border-marigold/70 bg-night-3;
+  }
+  .field[aria-invalid='true'] {
+    @apply border-rose/70;
+  }
+  .panel {
+    @apply rounded-2xl border border-line bg-night-2/70;
+  }
+}
+
+/* The holographic foil on tickets. Its angle is driven by the pointer through
+   the --holo-x / --holo-y custom properties set in HoloTicket.jsx. */
+.holo-foil {
+  background: conic-gradient(
+    from calc(var(--holo-x, 50) * 3.6deg) at calc(var(--holo-x, 50) * 1%) calc(var(--holo-y, 50) * 1%),
+    rgb(91 140 255 / 0.35),
+    rgb(255 111 181 / 0.3),
+    rgb(255 176 32 / 0.35),
+    rgb(61 220 151 / 0.3),
+    rgb(91 140 255 / 0.35)
+  );
+  mix-blend-mode: color-dodge;
+  opacity: 0.55;
+}
+
+.holo-glare {
+  background: radial-gradient(
+    circle at calc(var(--holo-x, 50) * 1%) calc(var(--holo-y, 50) * 1%),
+    rgb(255 255 255 / 0.55),
+    transparent 45%
+  );
+  mix-blend-mode: soft-light;
+}
+
+/* Perforation line between a ticket and its stub. */
+.perforation-y {
+  background-image: linear-gradient(to bottom, currentColor 50%, transparent 0);
+  background-size: 2px 10px;
+  width: 2px;
+}
+.perforation-x {
+  background-image: linear-gradient(to right, currentColor 50%, transparent 0);
+  background-size: 10px 2px;
+  height: 2px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* html5-qrcode draws its own shaded box; we draw our own viewfinder instead. */
+#qr-reader #qr-shaded-region {
+  display: none !important;
+}
